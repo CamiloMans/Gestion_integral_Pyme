@@ -1,5 +1,4 @@
-﻿import { Client } from "@microsoft/microsoft-graph-client";
-import { msalInstance, graphScopes } from "./msalConfig";
+import { msalInstance } from "./msalConfig";
 
 /**
  * Normaliza y valida la URL de SharePoint
@@ -29,71 +28,6 @@ export function normalizeSharePointUrl(url: string): string {
   url = url.replace(/^http:\/\//, "https://");
 
   return url;
-}
-
-/**
- * Obtiene token de Microsoft Graph para los scopes indicados.
- */
-export async function getAccessTokenWithScopes(scopes: string[]): Promise<string> {
-  try {
-    const account = msalInstance.getActiveAccount();
-
-    if (!account) {
-      throw new Error("No hay cuenta activa. Por favor, inicia sesion.");
-    }
-
-    try {
-      const response = await msalInstance.acquireTokenSilent({
-        scopes,
-        account,
-      });
-
-      return response.accessToken;
-    } catch (error: any) {
-      if (error.errorCode === "user_cancelled") {
-        throw error;
-      }
-
-      const response = await msalInstance.acquireTokenPopup({ scopes });
-      return response.accessToken;
-    }
-  } catch (error: any) {
-    console.error("Error al obtener token de acceso:", error);
-    throw new Error(error.message || "Error al obtener token de acceso. Por favor, inicia sesion.");
-  }
-}
-
-/**
- * Obtiene un token de acceso para Microsoft Graph API con scopes estandar.
- */
-export async function getAccessToken(): Promise<string> {
-  return getAccessTokenWithScopes(graphScopes);
-}
-
-/**
- * Crea un cliente de Microsoft Graph con autenticacion estandar.
- */
-export async function getGraphClient(): Promise<Client> {
-  const token = await getAccessToken();
-
-  return Client.init({
-    authProvider: (done) => {
-      done(null, token);
-    },
-  });
-}
-
-/**
- * Crea un cliente de Microsoft Graph con scopes explicitos.
- */
-export async function getGraphClientWithScopes(scopes: string[]): Promise<Client> {
-  const token = await getAccessTokenWithScopes(scopes);
-
-  return Client.init({
-    authProvider: (done) => {
-      done(null, token);
-    },
-  });
 }
 
 /**
@@ -166,28 +100,5 @@ export async function getSharePointRestToken(): Promise<string> {
     throw new Error(
       error.message || "Error al obtener token de SharePoint REST API. Por favor, inicia sesion.",
     );
-  }
-}
-
-/**
- * Obtiene el Site ID de SharePoint basado en la URL del sitio.
- */
-export async function getSiteId(): Promise<string> {
-  const siteUrl = getSharePointSiteUrl();
-  const client = await getGraphClient();
-
-  const url = new URL(siteUrl);
-  const hostname = url.hostname;
-  const path = url.pathname;
-
-  try {
-    const site = await client
-      .api(`/sites/${hostname}:${path}`)
-      .get();
-
-    return site.id;
-  } catch (error) {
-    console.error("Error al obtener Site ID:", error);
-    throw new Error(`No se pudo obtener el Site ID. Verifica que la URL del sitio sea correcta: ${siteUrl}`);
   }
 }

@@ -14,7 +14,6 @@ import GastosPorReceptor from "./pages/GastosPorReceptor";
 import GastosDuplicados from "./pages/GastosDuplicados";
 import Empresas from "./pages/Empresas";
 import NotFound from "./pages/NotFound";
-import CheckFields from "./pages/CheckFields";
 import Login from "./pages/Login";
 import ControlPagosProyectos from "./pages/control-pagos/ControlPagosProyectos";
 import ControlPagosDocumentosPg from "./pages/control-pagos/ControlPagosDocumentosPg";
@@ -35,11 +34,6 @@ const PermissionRoute = ({ children, permissions }: { children: ReactNode; permi
   }
 
   return <>{children}</>;
-};
-
-const SuperAdminRoute = ({ children }: { children: ReactNode }) => {
-  const { session } = useAppAuth();
-  return session?.role === 'super_admin' ? <>{children}</> : <Navigate to={getDefaultRoute(session)} replace />;
 };
 
 const HomeRedirect = () => {
@@ -86,7 +80,6 @@ const AppRoutes = () => {
           <Route path="/gastos/por-receptor" element={<PermissionRoute permissions={[PERMISSIONS.EXPENSES_RECORDS]}><GastosPorReceptor /></PermissionRoute>} />
           <Route path="/gastos/duplicados" element={<PermissionRoute permissions={[PERMISSIONS.EXPENSES_RECORDS]}><GastosDuplicados /></PermissionRoute>} />
           <Route path="/empresas" element={<PermissionRoute permissions={SETTINGS_PERMISSIONS}><Empresas /></PermissionRoute>} />
-          <Route path="/check-fields" element={<SuperAdminRoute><CheckFields /></SuperAdminRoute>} />
           <Route path="/control-pagos/proyectos" element={<PermissionRoute permissions={[PERMISSIONS.PROJECT_CONTROL_PROJECTS]}><ControlPagosProyectos /></PermissionRoute>} />
           <Route path="/control-pagos/documentos" element={<PermissionRoute permissions={[PERMISSIONS.PROJECT_CONTROL_DOCUMENTS]}><ControlPagosDocumentosPg /></PermissionRoute>} />
           <Route path="/control-pagos/hitos" element={<PermissionRoute permissions={[PERMISSIONS.PROJECT_CONTROL_MILESTONES]}><ControlPagosHitos /></PermissionRoute>} />
